@@ -1,5 +1,5 @@
 # build stage
-FROM golang:1.24.6-alpine AS build-env
+FROM golang:1.27.5-alpine AS build-env
 RUN apk add --no-cache \
     git \
     make \
@@ -21,7 +21,7 @@ ADD . .
 RUN make build
 
 # final stage
-FROM alpine:3.14
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.source="https://github.com/0xERR0R/dns-proxy" \
       org.opencontainers.image.url="https://github.com/0xERR0R/dns-proxy" \

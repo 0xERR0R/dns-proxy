@@ -48,7 +48,7 @@ func (l *LegoManager) RetrieveCertificate() (*tls.Certificate, error) {
 				if crt.NotAfter.Before(time.Now()) {
 					log.Errorf("certificate expired at %s", crt.NotAfter)
 				}
-				expiresInDays := int(crt.NotAfter.Sub(time.Now()).Hours() / 24)
+				expiresInDays := int(time.Until(crt.NotAfter).Hours() / 24)
 				log.Infof("certificate expiration date: %s, expires in %d days", crt.NotAfter, expiresInDays)
 				if expiresInDays <= int(l.cfg.RenewThresholdDays) {
 					log.Infof("certificate expires in %d days, this is below the thresold of %d. Renewing now...",
