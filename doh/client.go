@@ -6,7 +6,7 @@ import (
 	roundrobin "github.com/hlts2/round-robin"
 	"github.com/miekg/dns"
 	log "github.com/sirupsen/logrus"
-	"io/ioutil"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
@@ -95,7 +95,7 @@ func (c *Client) DoProxyRequest(request *dns.Msg, ip net.IP, id string) (*dns.Ms
 			dnsContentType, contentType)
 	}
 
-	body, err := ioutil.ReadAll(httpResponse.Body)
+	body, err := io.ReadAll(httpResponse.Body)
 	if err != nil {
 		return nil, fmt.Errorf("can't read response body: %w", err)
 	}

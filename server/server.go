@@ -6,7 +6,7 @@ import (
 	"github.com/0xERR0R/dns-proxy/cert"
 	"github.com/0xERR0R/dns-proxy/config"
 	"github.com/0xERR0R/dns-proxy/doh"
-	"github.com/avast/retry-go"
+	"github.com/avast/retry-go/v5"
 	"github.com/miekg/dns"
 	log "github.com/sirupsen/logrus"
 	"net"
@@ -125,7 +125,7 @@ func (s *Server) OnRequest(rw dns.ResponseWriter, request *dns.Msg) {
 	clientId := strings.ReplaceAll(strings.TrimSuffix(hostName, s.serverHost), ".", "")
 
 	var response *dns.Msg
-	err := retry.Do(
+	err := retry.New(retry.Attempts(s.retryAttempts)).Do(
 		func() error {
 			var err error
 			response, err = s.client.DoProxyRequest(request, clientIP, clientId)
@@ -135,7 +135,6 @@ func (s *Server) OnRequest(rw dns.ResponseWriter, request *dns.Msg) {
 			}
 			return nil
 		},
-		retry.Attempts(s.retryAttempts),
 	)
 
 	if err != nil {
@@ -154,7 +153,7 @@ func (s *Server) OnRequest(rw dns.ResponseWriter, request *dns.Msg) {
 
 	}
 
-	response.MsgHdr.RecursionAvailable = request.MsgHdr.RecursionDesired
+	response.RecursionAvailable = request.RecursionDesired
 
 	// truncate if necessary
 	response.Truncate(getMaxResponseSize(rw.LocalAddr().Network(), request))

@@ -4,7 +4,6 @@ import (
 	"crypto/tls"
 	"fmt"
 	log "github.com/sirupsen/logrus"
-	"io/ioutil"
 	"os"
 )
 
@@ -35,11 +34,11 @@ func (f *FileRepository) storeCert(domain string, certPem []byte, keyPem []byte)
 	certFile, keyFile := f.getFileName(domain)
 	log.Tracef("storing cert for domain '%s' into '%s'", domain, certFile)
 
-	err := ioutil.WriteFile(certFile, certPem, 0600)
+	err := os.WriteFile(certFile, certPem, 0600)
 	if err != nil {
 		return fmt.Errorf("error on writing cert file: %w", err)
 	}
-	err = ioutil.WriteFile(keyFile, keyPem, 0600)
+	err = os.WriteFile(keyFile, keyPem, 0600)
 	if err != nil {
 		return fmt.Errorf("error on writing key file: %w", err)
 	}
